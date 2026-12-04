@@ -20,6 +20,9 @@ function loadMCLA() {
     "src/format/tuning.js",
     "src/format/stats.js",
     "src/format/career.js",
+    "src/data/i18n-pt.js",
+    "src/data/i18n-en.js",
+    "src/data/i18n-ru.js",
     "src/ui/i18n.js",
     "src/ui/almanac.js",
     "src/ui/coverage.js"

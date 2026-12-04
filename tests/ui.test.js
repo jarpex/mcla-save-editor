@@ -7,9 +7,9 @@ const { createBrowserEnv } = require("./dom-mock.js");
 
 const { doc, scripts, MCLA } = createBrowserEnv(ROOT);
 
-describe("Full browser boot & UI flows (all 22 scripts)", () => {
+describe("Full browser boot & UI flows (all 26 scripts)", () => {
   it("boots cleanly with English default and all scripts registered", () => {
-    assert.equal(scripts.length, 22);
+    assert.equal(scripts.length, 26);
     assert.equal(MCLA.state.lang, "en");
     assert.equal(doc.getElementById("langCode").textContent, "EN");
     assert.equal(typeof MCLA.ui.paintXray, "function");
