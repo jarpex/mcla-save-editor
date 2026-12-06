@@ -89,8 +89,8 @@
       add(rel, last ? 2 : 1, last ? "docTU16" : "docTU8",
         last ? "offAppearDia" : `offAppearAt${ai}`);
     }
-    add(OFF.slotPlate - OFF.slotStride, 7, "docTAscii", "offPlateDoc");
-    /* Per-prefab styling area: wheels, body kit, lights, plate frame. */
+    /* The plate lives one stride back, so it is attached to the previous
+       record below, not to this one. */
     for (let i = 0; i < STYLING_REGION.length; i++) {
       const [a, z] = STYLING_REGION[i];
       add(a, z - a + 1, "docTStyle", "offTuneStyle", `${t("offTuneStyle")} #${i + 1}`);
@@ -140,12 +140,7 @@
     const tune0 = base + OFF.tuneBase;
     const nodes = [];
 
-    nodes.push(almanacNode("docLocalHead", base, OFF.tuneBase, "docTUnknown", {
-      rows: [
-        { at: base + OFF.cars, size: 1, type: "docTU8", k: "offCars" },
-        { at: base + OFF.carsIdx, size: 4, type: "docTU32", k: "offCarsIdx" }
-      ]
-    }));
+    nodes.push(almanacNode("docLocalHead", base, OFF.tuneBase, "docTUnknown"));
 
     const recCount = Math.floor((end - tune0) / stride);
     const recs = [];
@@ -156,6 +151,17 @@
       const hasSlot = i >= 1 && slotAt < end;
       let rows = almanacTuneRows(at, avail);
       if (hasSlot) rows = rows.concat(almanacSlotRows(slotAt, avail));
+      /* The plate array runs one stride ahead of the slot array: record i
+         holds slot i-1's name but slot i's plate, at rel slotPlate. */
+      const plateRel = OFF.slotPlate;
+      if (plateRel + 7 <= avail) {
+        rows.push({ at: at + plateRel, size: 7, type: "docTAscii", k: "offPlateDoc" });
+      }
+      /* The car counters live inside the first record's stride. */
+      if (i === 0) {
+        rows.push({ at: base + OFF.cars, size: 1, type: "docTU8", k: "offCars" });
+        rows.push({ at: base + OFF.carsIdx, size: 4, type: "docTU32", k: "offCarsIdx" });
+      }
       let car = hasSlot ? ascii(slotAt, 32, ctx) : "";
       if (car === "blank") car = "";
       const nice = car ? (CAR_TITLES[car] || car) : "";
@@ -195,12 +201,11 @@
     const end = base + size;
     const nodes = [];
 
-    nodes.push(almanacNode("docCareerHead", base, OFF.progBase, "docTUnknown", {
+    nodes.push(almanacNode("docCareerHead", base, OFF.progCount + 4, "docTUnknown", {
       rows: [
         { at: base + OFF.money, size: 4, type: "docTU32", k: "offMoney" },
         { at: base + OFF.rep, size: 4, type: "docTU32", k: "offRep" },
-        { at: base + OFF.ttRecord, size: 4, type: "docTU32", k: "offTtRecord" },
-        { at: base + OFF.ttEventRec, size: 4, type: "docTU32", k: "offTtEventRec" }
+        { at: base + OFF.progCount, size: 4, type: "docTU32", k: "offProgCount" }
       ]
     }));
 
@@ -220,7 +225,6 @@
     }
     nodes.push(almanacNode("docCareerProg", base + OFF.progBase, pCount * OFF.progStride, "docTProgArray", {
       note: "docCareerProgNote",
-      rows: [{ at: base + OFF.progCount, size: 4, type: "docTU32", k: "offProgCount" }],
       children: blocks
     }));
 

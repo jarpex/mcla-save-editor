@@ -21,7 +21,6 @@
   offMoney: "dinheiro", offRep: "reputacao", offProgCount: "blocos de progressao",
   offProgBase: "inicio da progressao (65 bytes por bloco)",
   offTtTarget: "tempo alvo do time trial (4 entradas)",
-  offTtRecord: "recorde do time trial", offTtEventRec: "recorde do evento",
   offStatRec: "tabela de registros (16 bytes por linha)",
   offStatKey: "codigo FourCC", offStatKind: "tipo (0x29 int, 0x28 float)",
   offStatVal: "valor", offTuneBase: "inicio do bloco de tuning (13 bytes)",

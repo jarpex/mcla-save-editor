@@ -21,7 +21,6 @@
   offMoney: "money", offRep: "reputation", offProgCount: "progression blocks",
   offProgBase: "progression start (65 bytes per block)",
   offTtTarget: "time trial target (4 entries)",
-  offTtRecord: "time trial record", offTtEventRec: "event record",
   offStatRec: "record table (16 bytes per row)",
   offStatKey: "FourCC code", offStatKind: "kind (0x29 int, 0x28 float)",
   offStatVal: "value", offTuneBase: "tune block start (13 bytes)",

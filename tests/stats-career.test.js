@@ -121,5 +121,39 @@ describe("Stats, Career, Almanac & i18n", () => {
 
     const tree = buildAlmanac(ctx);
     assert.equal(tree.reduce((s, n) => s + n.size, 0), raw.byteLength);
+
+    /* Every offset the editor reads or writes must be covered by an almanac
+       node, and no row may escape its parent node. */
+    const nodes = [];
+    const rows = [];
+    (function walk(ns) {
+      for (const n of ns) {
+        nodes.push(n);
+        if (n.rows) for (const r of n.rows) rows.push({ ...r, pAt: n.at, pSize: n.size });
+        if (n.children) walk(n.children);
+      }
+    })(tree);
+    for (const r of rows) {
+      assert.ok(r.at >= r.pAt && r.at + r.size <= r.pAt + r.pSize,
+        `row 0x${r.at.toString(16)} escapes its parent`);
+    }
+    const lo = ctx.secs.list.find((s) => s.name === "LocalOptions");
+    const ca = ctx.secs.list.find((s) => s.name === "Career");
+    const t0 = lo.data + OFF.tuneBase;
+    const want = [
+      [ca.data + OFF.money, 4], [ca.data + OFF.rep, 4],
+      [ca.data + OFF.progCount, 4], [ca.data + OFF.progBase, OFF.progStride],
+      [lo.data + OFF.cars, 1], [lo.data + OFF.carsIdx, 4],
+      [lo.data + OFF.slot0, 32], [lo.data + OFF.slot0 + OFF.slotLabel, 32],
+      [t0 + OFF.tuneLv, OFF.tuneN], [t0 + OFF.tuneVendor, OFF.tuneN],
+      [t0 + OFF.tunePct, 1], [t0 + OFF.tuneVendorF, 4],
+      [lo.data + OFF.slot0 + OFF.slotPlate, 7],
+      [lo.data + OFF.collect, OFF.collectN]
+    ];
+    for (const a of OFF.appear) want.push([lo.data + OFF.slot0 + a, 1]);
+    for (const [at, size] of want) {
+      const hit = nodes.find((n) => n.at <= at && n.at + n.size >= at + size);
+      assert.ok(hit, `no almanac node covers 0x${at.toString(16)} size ${size}`);
+    }
   });
 });

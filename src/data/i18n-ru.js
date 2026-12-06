@@ -21,7 +21,6 @@
   offMoney: "деньги", offRep: "репутация", offProgCount: "блоки прогрессии",
   offProgBase: "начало прогрессии (65 байт на блок)",
   offTtTarget: "целевое время тайм-триала (4 записи)",
-  offTtRecord: "рекорд тайм-триала", offTtEventRec: "рекорд события",
   offStatRec: "таблица записей (16 байт на строку)",
   offStatKey: "код FourCC", offStatKind: "тип (0x29 int, 0x28 float)",
   offStatVal: "значение", offTuneBase: "начало блока тюнинга (13 байт)",

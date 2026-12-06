@@ -28,9 +28,6 @@
     tuneVendor: 110,
     tuneVendorF: 0x27,
 
-    ttRecord: 0x578,
-    ttEventRec: 0x6A8,
-
     ttTarget: 0x727D,
     ttTargetStride: 4,
     ttTargetCount: 4,
