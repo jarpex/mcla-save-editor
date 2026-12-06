@@ -14,13 +14,15 @@
   const tuneVendors = (catIdx, moto) => (moto ? TUNE_VENDORS.bike : TUNE_VENDORS.car)[catIdx] || null;
   const tuneStockF = (moto) => TUNE_VENDORS.stock[moto ? "bike" : "car"];
 
-  /* Tires (last category) are excluded from the percentage divisor 2*(n-1). */
+  /* Numerator covers every category except Nitrous (6); the divisor is
+     2*(n-1), so Tires still counts. Verified on all 74 real saves. */
   function tunePctAt(n, ctx = MCLA.state) {
     const { car } = readSlot(n, ctx);
     const idx = tuneCatIdx(car);
     const base = tuneAt(n, ctx);
     let sum = 0;
-    for (let i = 0; i < idx.length - 1; i++) {
+    for (let i = 0; i < idx.length; i++) {
+      if (idx[i] === 6) continue;
       sum += Math.min(2, ctx.bytes[base + OFF.tuneLv + idx[i]]);
     }
     return Math.max(0, Math.min(100, Math.floor((sum * 100) / (2 * (idx.length - 1)))));

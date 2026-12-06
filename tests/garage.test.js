@@ -46,14 +46,23 @@ describe("Garage slots, plates, appearance & tuning", () => {
     assert.equal(readSlot(2, ctx).car, "");
   });
 
-  it("computes tune percentage excluding Tires (cars 13 vs bikes 6)", () => {
+  it("computes tune percentage excluding Nitrous only (cars 13 vs bikes 6)", () => {
     const { buf } = buildSyntheticSave();
     const ctx = openBuffer(buf);
     writeField(slotAt(0, ctx), 32, "vp_vw_golf_83", ctx);
     writeField(slotAt(1, ctx), 32, "vp_duc_999r_06", ctx);
 
-    /* Setting Tires (index 12) alone must leave pct at 0%. */
-    tuneSet(0, 12, 3, ctx);
+    /* Real saves: Tires 1 lvl on a car reads 4%, on a bike 10%. Nitrous 1 lvl
+       reads 0% on both, so only Nitrous is left out of the numerator. */
+    /* tuneSet takes a 1-based level and stores level-1, so level 2 is the
+       byte value 1 that the real saves carry for a single level. */
+    tuneSet(0, 12, 2, ctx);
+    assert.equal(tunePctAt(0, ctx), 4);
+    clearTune(0, ctx);
+    tuneSet(1, 12, 2, ctx);
+    assert.equal(tunePctAt(1, ctx), 10);
+    clearTune(1, ctx);
+    tuneSet(0, 6, 2, ctx);
     assert.equal(tunePctAt(0, ctx), 0);
 
     assert.equal(maxTune(0, ctx), 100);

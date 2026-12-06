@@ -32,8 +32,8 @@ function slotName(ctx, n) {
 }
 
 describe("Per-prefab styling blocks", () => {
-  it("covers 36 prefabs and 2103 styling bytes", () => {
-    assert.equal(Object.keys(STYLING).length, 36);
+  it("covers 59 prefabs and 2103 styling bytes", () => {
+    assert.equal(Object.keys(STYLING).length, 59);
     assert.equal(STYLE_OFFS.length, 2103);
   });
 
@@ -73,10 +73,9 @@ describe("Per-prefab styling blocks", () => {
     }
   });
 
-  it("has no styling record for the city bus", () => {
-    /* The bus is in the broken save only, so it was never sampled. */
-    assert.equal(STYLING["vp_citybus_07"], undefined);
-    /* The 1098 bike is in the correct save and does have a record. */
+  it("has a styling record for the city bus and the 1098 bike", () => {
+    /* Both appear in the broken save, so both were sampled. */
+    assert.ok(STYLING["vp_citybus_07"]);
     assert.ok(STYLING["vpd_duc_1098_07"]);
   });
 
