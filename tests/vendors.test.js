@@ -110,6 +110,38 @@ describe("Vendor tables against the 67 real tuning saves", () => {
     assert.equal(checked, 65);
   });
 
+  it("stores owned-but-not-installed as vendor set with level 0", () => {
+    /* 22 cells across the 67 vendor saves: the part is bought, the level byte
+       stays 0 until it is fitted. Nitrous (6), swaybars (10), brakes (11). */
+    let owned = 0;
+    const byCat = {};
+    for (const f of files) {
+      const t = tuneOf(f);
+      for (let i = 0; i < 13; i++) {
+        if (t.vendor[i] !== 0 && t.level[i] === 0) {
+          owned++;
+          byCat[i] = (byCat[i] || 0) + 1;
+        }
+      }
+    }
+    assert.equal(owned, 22);
+    assert.deepEqual(byCat, { 6: 16, 10: 4, 11: 2 });
+  });
+
+  it("treats vendor byte 0 as the first vendor, not as none", () => {
+    /* 13 saves have level > 0 with vendor byte 0: that is the first vendor in
+       the list (5zigen, AEM, NOS, ...), not "no vendor". */
+    let zeroVendor = 0;
+    for (const f of files) {
+      if (f.includes("BIKES VENDORS")) continue;
+      const t = tuneOf(f);
+      for (let i = 0; i < 13; i++) {
+        if (t.level[i] > 0 && t.vendor[i] === 0) zeroVendor++;
+      }
+    }
+    assert.equal(zeroVendor, 13);
+  });
+
   it("keeps car and bike vendor lists distinct", () => {
     for (const ci of [0, 4, 5, 6, 8, 12]) {
       const car = TUNE_VENDORS.car[ci];

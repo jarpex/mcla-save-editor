@@ -24,7 +24,7 @@
     tuneN: 13,
     tuneLv: 95,
     tunePct: 126,
-    /* 13 vendor index bytes at +0x6E and 13 float multipliers at +0x27. */
+    /* 13 vendor index bytes at +0x6E and one float multiplier at +0x27. */
     tuneVendor: 110,
     tuneVendorF: 0x27,
 
