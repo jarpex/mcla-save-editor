@@ -3,14 +3,16 @@
 
   const { OFF, RACE_TARGETS, CAREER_RECORDS } = MCLA.data;
   const { sec, slotCount, progTotal, ttBase, statName } = MCLA.format;
-  const { el, nf, buildAlmanac } = MCLA.ui;
+  const { el, nf, buildAlmanac, SLOT_DOC_BYTES } = MCLA.ui;
 
   function computeCoverage(ctx = MCLA.state, stats = MCLA.state.stats) {
     const total = ctx.bytes.length;
     const st = sec("Stats", ctx);
     const slots = slotCount(ctx);
     const progCount = progTotal(ctx);
-    const slotBytes = slots * OFF.slotStride;
+    /* Per field, not per block: a slot record is 8176 bytes but only the
+       decoded fields count, so the percentage grows as we document more. */
+    const slotBytes = slots * SLOT_DOC_BYTES;
     const progBytes = progCount * OFF.progStride;
 
     let named = 0;
@@ -57,7 +59,7 @@
     el("covContainer").textContent = `${nf(c.container)} B`;
     el("covUnknown").textContent = `${nf(c.unknown)} B`;
     el("covFields").textContent = nf(c.fields);
-    el("covSlots").textContent = `${c.slots} \u00d7 ${nf(OFF.slotStride)} B`;
+    el("covSlots").textContent = `${c.slots} \u00d7 ${nf(SLOT_DOC_BYTES)} B`;
     el("covStats").textContent = `${c.named} / ${c.statsTotal}`;
     el("covProg").textContent = `${c.progCount} \u00d7 65 B`;
     el("covUnnamed").textContent = nf(c.unnamed);

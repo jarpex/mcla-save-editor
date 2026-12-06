@@ -98,6 +98,22 @@
     return rows;
   }
 
+  /* Bytes documented inside one slot record, counted once per offset. The plate
+     lives one stride back but still belongs to this slot. Only the fields we
+     actually decoded count: name, label, the four tune fields, the plate and
+     the per-prefab styling area. */
+  const SLOT_DOC_BYTES = (() => {
+    const set = new Set();
+    for (let i = 0; i < 64; i++) set.add(i);
+    for (let i = OFF.tuneVendorF; i < OFF.tuneVendorF + 4; i++) set.add(i);
+    for (let i = OFF.tuneLv; i < OFF.tuneLv + OFF.tuneN; i++) set.add(i);
+    for (let i = OFF.tuneVendor; i < OFF.tuneVendor + OFF.tuneN; i++) set.add(i);
+    set.add(OFF.tunePct);
+    for (let i = OFF.slotPlate; i < OFF.slotPlate + 7; i++) set.add(i);
+    for (const [a, z] of STYLING_REGION) for (let i = a; i <= z; i++) set.add(i);
+    return set.size;
+  })();
+
   function almanacCollectRows(at) {
     const rows = [];
     const zones = [["colHollywood", 20], ["colBeach", 15], ["colDowntown", 15], ["colHills", 10]];
@@ -398,5 +414,5 @@
     el("alnCount").textContent = `${tree.length} ${t("alnBlocks")}`;
   }
 
-  Object.assign(MCLA.ui, { buildAlmanac, renderAlmanac, hydrateAlmanacNode });
+  Object.assign(MCLA.ui, { buildAlmanac, renderAlmanac, hydrateAlmanacNode, SLOT_DOC_BYTES });
 })();

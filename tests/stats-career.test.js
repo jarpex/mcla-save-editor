@@ -85,6 +85,10 @@ describe("Stats, Career, Almanac & i18n", () => {
     const cov = computeCoverage(ctx, scanStats(ctx));
     assert.equal(cov.total, buf.byteLength);
     assert.ok(cov.known > 0 && cov.pct > 0);
+    /* Slots count decoded bytes, not whole 8176-byte blocks. */
+    assert.equal(cov.slots * MCLA.ui.SLOT_DOC_BYTES, cov.known - OFF.collectN -
+      cov.named * 16 - cov.progCount * OFF.progStride - 25 -
+      (MCLA.format.ttBase(ctx) >= 0 ? (OFF.ttTargetCount + MCLA.data.RACE_TARGETS) * OFF.ttTargetStride : 0));
   });
 
   it("keeps complete vehicle/race lists and i18n key parity", () => {
