@@ -4,13 +4,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { ROOT, loadMCLA } = require("./loader.js");
+const { SAVES_DIR, hasSaves, loadMCLA } = require("./loader.js");
 
 const MCLA = loadMCLA();
 const { OFF, TUNE_VENDORS } = MCLA.data;
 const { openBuffer, sec } = MCLA.format;
 
-const VENDOR_DIR = path.join(ROOT, "Saves example", "tuning vendors");
+const VENDOR_DIR = path.join(SAVES_DIR, "tuning vendors");
 
 /* Folder name -> TUNE_CATS index. Bike folders reuse the car numbering. */
 const CATMAP = {
@@ -25,6 +25,7 @@ const CATMAP = {
 
 function walk(dir) {
   const out = [];
+  if (!fs.existsSync(dir)) return out;
   for (const name of fs.readdirSync(dir)) {
     const full = path.join(dir, name);
     if (fs.statSync(full).isDirectory()) out.push(...walk(full));
@@ -55,7 +56,7 @@ const stockFile = path.join(VENDOR_DIR, "CARS", "stock.sav");
 const bikeStock = path.join(VENDOR_DIR, "BIKES VENDORS",
   "Stock (bought everything 1 lvl).sav");
 
-describe("Vendor tables against the 67 real tuning saves", () => {
+describe("Vendor tables against the 67 real tuning saves", { skip: !hasSaves }, () => {
   it("finds every vendor save", () => {
     assert.equal(files.length, 67);
   });

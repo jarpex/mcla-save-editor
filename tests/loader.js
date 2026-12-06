@@ -5,6 +5,11 @@ const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..");
 
+/* Real saves are gitignored (personal data), so CI never has them. Tests that
+   need them must skip instead of failing. */
+const SAVES_DIR = path.join(ROOT, "Saves example");
+const hasSaves = fs.existsSync(SAVES_DIR);
+
 let loaded = false;
 
 function loadMCLA() {
@@ -78,4 +83,4 @@ function buildSyntheticSave({ careerSize = 30000, localSize = 0x3E000, statsSize
   return { buf, at };
 }
 
-module.exports = { ROOT, loadMCLA, buildSyntheticSave };
+module.exports = { ROOT, SAVES_DIR, hasSaves, loadMCLA, buildSyntheticSave };

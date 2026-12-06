@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { ROOT, loadMCLA, buildSyntheticSave } = require("./loader.js");
+const { ROOT, SAVES_DIR, hasSaves, loadMCLA, buildSyntheticSave } = require("./loader.js");
 
 const MCLA = loadMCLA();
 const { OFF, CAREER_RECORDS, CAR_ORDER_NAMES, RACE_NAMES } = MCLA.data;
@@ -103,8 +103,8 @@ describe("Stats, Career, Almanac & i18n", () => {
     }
   });
 
-  const textedPath = path.join(ROOT, "Saves example", "mc4.sav.TEXTED");
-  it("reads real fixture mc4.sav.TEXTED accurately", { skip: !fs.existsSync(textedPath) }, () => {
+  const textedPath = path.join(SAVES_DIR, "mc4.sav.TEXTED");
+  it("reads real fixture mc4.sav.TEXTED accurately", { skip: !hasSaves }, () => {
     const raw = fs.readFileSync(textedPath);
     const buf = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
     const ctx = openBuffer(buf, "mc4.sav.TEXTED");

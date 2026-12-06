@@ -4,13 +4,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { ROOT, loadMCLA, buildSyntheticSave } = require("./loader.js");
+const { ROOT, SAVES_DIR, hasSaves, loadMCLA, buildSyntheticSave } = require("./loader.js");
 
 const MCLA = loadMCLA();
 const { OFF, STYLING, STYLING_REGION } = MCLA.data;
 const { openBuffer, slotAt, writeAppearance, writeStyling, readSlot, writeField } = MCLA.format;
 
-const DIR = path.join(ROOT, "Saves example", "Broken Styling Test");
+const DIR = path.join(SAVES_DIR, "Broken Styling Test");
 const BROKEN = path.join(DIR, "Created with editor cars.sav");
 const CORRECT = path.join(DIR, "Correct styling.sav");
 
@@ -37,7 +37,7 @@ describe("Per-prefab styling blocks", () => {
     assert.equal(STYLE_OFFS.length, 2103);
   });
 
-  it("reproduces the bug: the editor left the previous car's styling", () => {
+  it("reproduces the bug: the editor left the previous car's styling", { skip: !hasSaves }, () => {
     const { ctx } = load(BROKEN);
     /* Slot 2 is a Charger CHP 96 but its styling matches slot 0 (Ducati). */
     const a = slotAt(2, ctx);
@@ -47,7 +47,7 @@ describe("Per-prefab styling blocks", () => {
     assert.ok(same > STYLE_OFFS.length * 0.7, `expected leftover, got ${same}`);
   });
 
-  it("writes the correct styling for a prefab, not the previous car's", () => {
+  it("writes the correct styling for a prefab, not the previous car's", { skip: !hasSaves }, () => {
     const { ctx } = load(BROKEN);
     const at = slotAt(2, ctx);
     writeAppearance(at, "vp_se_chv_chp_96", ctx);
@@ -58,7 +58,7 @@ describe("Per-prefab styling blocks", () => {
     assert.equal(diff, 0);
   });
 
-  it("resets to the modal baseline for an unknown prefab", () => {
+  it("resets to the modal baseline for an unknown prefab", { skip: !hasSaves }, () => {
     const { ctx } = load(BROKEN);
     const at = slotAt(2, ctx);
     /* Dirty the styling area first. */
