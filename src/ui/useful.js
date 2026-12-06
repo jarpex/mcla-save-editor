@@ -154,6 +154,7 @@
       ["usefulMechGarage", "cars (LocalOptions+0x53F, u8) = contiguous non-blank slots; carsIdx (+0x543, u32) = max(0, n-1). Truncated last slot valid if 32B name fits."],
       ["usefulMechTunePct", "lv = 0..2 (Stock=0, Lv2=1, Lv3=2). pct = floor(sum(min(2, lv[i])) * 100 / (2 * (N-1))), N=13 cars / 6 bikes; Tires (12) excluded. Nitrous (6) always reports pct 0."],
       ["usefulMechOwned", "Owned but not installed = vendor byte set, level byte 0. 22 such cells across the 67 vendor saves (nitrous 6, swaybars 10, brakes 11); the part is bought and the level stays 0 until fitted. Vendor byte 0 is the first vendor, not none: 13 saves have level > 0 with byte 0."],
+      ["usefulMechStyling", "Each slot record owns a 2103-byte styling area in 10 sub-blocks (wheels, kit, lights, plate frame, ...). It is per prefab, not per slot: writeAppearance() resets it to the modal baseline, then applies that prefab's sparse runs. 36 of 71 prefabs are sampled."],
       ["usefulMechVendors", "One float per slot at +0x27 = multiplier of the selected vendor; index byte at +0x6E + catIdx picks it. Cars and bikes share category indexes but not vendor lists. Stock float: car 0.6789, bike 11.0211."],
       ["usefulMechDyno", "Perf = round(stock + (max-stock) * sum(w * lv/2)). Dyno: Scirocco refPeakY=2.204, stockPeakX=3.60, Electronics +0.90X, torqueExp=0.85, hpExp=1.15, Catmull-Rom. Fallbacks: Car [34..66,38..70,28..56], Moto [65..86,40..56,48..72]."],
       ["usefulMechWallet", "MAX_WALLET = 2,000,000,000 (u32). Reputation bar: 10 segments x 2,500 REP (0..25,000)."],

@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const { OFF, RACE_TARGETS, CAR_TITLES } = MCLA.data;
+  const { OFF, RACE_TARGETS, CAR_TITLES, STYLING_REGION } = MCLA.data;
   const { ascii, progTotal, ttBase, statName, statsStartOffset } = MCLA.format;
   const { el, t, nf } = MCLA.ui;
 
@@ -78,8 +78,8 @@
 
   function almanacSlotRows(at, avail) {
     const rows = [];
-    const add = (rel, size, type, k) => {
-      if (rel + size <= avail) rows.push({ at: at + rel, size, type, k });
+    const add = (rel, size, type, k, label) => {
+      if (rel + size <= avail) rows.push({ at: at + rel, size, type, k, label });
     };
     add(0, 32, "docTAscii", "offSlotName");
     add(OFF.slotLabel, 32, "docTAscii", "offSlotLabel");
@@ -90,6 +90,11 @@
         last ? "offAppearDia" : `offAppearAt${ai}`);
     }
     add(OFF.slotPlate - OFF.slotStride, 7, "docTAscii", "offPlateDoc");
+    /* Per-prefab styling area: wheels, body kit, lights, plate frame. */
+    for (let i = 0; i < STYLING_REGION.length; i++) {
+      const [a, z] = STYLING_REGION[i];
+      add(a, z - a + 1, "docTStyle", "offTuneStyle", `${t("offTuneStyle")} #${i + 1}`);
+    }
     return rows;
   }
 

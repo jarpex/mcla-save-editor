@@ -1,8 +1,28 @@
 (() => {
   "use strict";
 
-  const { OFF, STOCK_APPEARANCE } = MCLA.data;
+  const { OFF, STOCK_APPEARANCE, STYLING_REGION, STYLING_BASE, STYLING } = MCLA.data;
   const { sec, ascii, writeField } = MCLA.format;
+
+  /* Styling area offsets, flattened from STYLING_REGION, and the modal byte
+     per position. A new car must start from BASE, not from the previous car. */
+  const STYLE_OFFS = STYLING_REGION.flatMap(([a, z]) => {
+    const out = [];
+    for (let i = a; i <= z; i++) out.push(i);
+    return out;
+  });
+  const STYLE_BASE = Uint8Array.from(atob(STYLING_BASE), (c) => c.charCodeAt(0));
+
+  function writeStyling(at, prefab, ctx = MCLA.state) {
+    for (let i = 0; i < STYLE_OFFS.length; i++) ctx.bytes[at + STYLE_OFFS[i]] = STYLE_BASE[i];
+    const runs = STYLING[prefab];
+    if (!runs) return false;
+    for (const [start, b64] of runs) {
+      const raw = atob(b64);
+      for (let i = 0; i < raw.length; i++) ctx.bytes[at + STYLE_OFFS[start + i]] = raw.charCodeAt(i);
+    }
+    return true;
+  }
 
   function autoLabel(prefab) {
     const m = /^vp_[a-z0-9]+_(.+?)_(\d{2})(_DUB)?$/.exec(prefab);
@@ -76,10 +96,12 @@
 
   function writeAppearance(at, prefab, ctx = MCLA.state) {
     const preset = STOCK_APPEARANCE[prefab];
-    if (!preset) return;
-    for (let i = 0; i < OFF.appear.length; i++) {
-      ctx.bytes[at + OFF.appear[i]] = preset[i];
+    if (preset) {
+      for (let i = 0; i < OFF.appear.length; i++) ctx.bytes[at + OFF.appear[i]] = preset[i];
     }
+    /* The styling area is per prefab, not per slot: reset it to the modal
+       baseline first so a new car never inherits the previous car's parts. */
+    writeStyling(at, prefab, ctx);
   }
 
   function syncCars(ctx = MCLA.state) {
@@ -102,6 +124,7 @@
     readSlot,
     contiguous,
     writeAppearance,
+    writeStyling,
     syncCars
   });
 })();
