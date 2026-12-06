@@ -6,7 +6,7 @@
     ROSTER, CAR_TITLES, VEHICLE_CLASS, VEHICLE_PERF_STATS, TUNE_VENDORS, STOCK_APPEARANCE,
     CAR_PERF_WEIGHTS, STAT_NAMES, RACE_NAMES, RACE_GROUPS
   } = MCLA.data;
-  const { tuneMaxByte } = MCLA.format;
+  const { tuneMaxByte, tuneVendors, tuneStockF } = MCLA.format;
   const { el, t } = MCLA.ui;
 
   const USEFUL_ICONS = {
@@ -56,16 +56,17 @@
   function usefulRaw(catIdx) {
     const lv = (OFF.tuneLv + catIdx).toString(16).toUpperCase();
     const vd = (OFF.tuneVendor + catIdx).toString(16).toUpperCase();
-    const fl = (OFF.tuneVendorF + catIdx * 4).toString(16).toUpperCase();
+    const fl = OFF.tuneVendorF.toString(16).toUpperCase();
     return {
       html: `<span class="useful-raw"><span>lv +0x${lv} u8</span><span>vnd +0x${vd} u8</span><span>flt +0x${fl} f32</span></span>`
     };
   }
 
-  function usefulVendorSelect(catIdx) {
-    const v = TUNE_VENDORS[catIdx];
+  function usefulVendorSelect(catIdx, moto) {
+    const v = tuneVendors(catIdx, moto);
     if (!v) return { html: `<span class="useful-none">${t("usefulNone")}</span>` };
 
+    const stock = tuneStockF(moto);
     const opt = (idx, name, f) =>
       `<option value="${idx}" data-idx="${idx}" data-float="${f}" data-total="${(idx + f).toFixed(4)}">${name}</option>`;
     const readout = (idx, f) =>
@@ -73,12 +74,12 @@
       `<span class="useful-term">idx ${idx}</span><span class="useful-term">flt ${f.toFixed(4)}</span>` +
       `<span class="useful-total">${(idx + f).toFixed(4)}</span></span>`;
 
-    let opts = `<option value="stock" data-idx="0" data-float="${v.stock}" data-total="${v.stock.toFixed(4)}">${t("usefulStock")}</option>`;
+    let opts = `<option value="stock" data-idx="0" data-float="${stock}" data-total="${stock.toFixed(4)}">${t("usefulStock")}</option>`;
     v.names.forEach((n, i) => {
       if (v.floats[i] != null) opts += opt(i, n, v.floats[i]);
     });
     return {
-      html: `<span class="useful-sel"><select class="useful-select" data-cat="${catIdx}">${opts}</select>${readout(0, v.stock)}</span>`
+      html: `<span class="useful-sel"><select class="useful-select" data-cat="${catIdx}" data-moto="${moto ? 1 : 0}">${opts}</select>${readout(0, stock)}</span>`
     };
   }
 
@@ -114,27 +115,35 @@
       rows: bikes
     });
 
-    const cats = TUNE_CATS.map((name, i) => {
+    /* Cars and bikes share category indexes but not vendor lists, so each gets
+       its own group with its own dropdown. */
+    const catRow = (name, i, moto) => {
       const w = CAR_PERF_WEIGHTS[i];
       const dynoPct = w && w.dynoY ? `+${Math.round((w.dynoY / tuneMaxByte()) * 10000) / 100}%` : "0";
       return {
         cells: [
           { text: String(i) },
-          { text: i === 5 ? `${name} / Jet Kits` : name },
+          { text: name },
           usefulFits(i),
           { text: usefulPct(usefulShare(i, "acc")) },
           { text: usefulPct(usefulShare(i, "spd")) },
           { text: usefulPct(usefulShare(i, "hnd")) },
           { text: dynoPct },
           usefulRaw(i),
-          usefulVendorSelect(i)
+          usefulVendorSelect(i, moto)
         ]
       };
+    };
+    const catHead = ["usefulIdx", "usefulPart", "usefulFits", "usefulAccel", "usefulSpeed",
+                     "usefulHand", "usefulDynoY", "usefulRaw", "usefulVendors"];
+
+    groups.push({
+      k: "usefulCats", note: "usefulCatsNote", head: catHead,
+      rows: TUNE_CATS.map((name, i) => catRow(i === 5 ? `${name} / Jet Kits` : name, i, false))
     });
     groups.push({
-      k: "usefulCats", note: "usefulCatsNote",
-      head: ["usefulIdx", "usefulPart", "usefulFits", "usefulAccel", "usefulSpeed", "usefulHand", "usefulDynoY", "usefulRaw", "usefulVendors"],
-      rows: cats
+      k: "usefulBikeCats", note: "usefulBikeCatsNote", head: catHead,
+      rows: MOTO_CATS.map((i) => catRow(i === 5 ? "Jet Kits" : TUNE_CATS[i], i, true))
     });
 
     const mechRows = [
@@ -144,7 +153,7 @@
       ["usefulMechPlates", "7 bytes at slotAt(n) - 8176 + 2186 (1 stride back). Space (0x20) is stored as 0x3E ('>'); unused bytes = 0x00 or 0xCD."],
       ["usefulMechGarage", "cars (LocalOptions+0x53F, u8) = contiguous non-blank slots; carsIdx (+0x543, u32) = max(0, n-1). Truncated last slot valid if 32B name fits."],
       ["usefulMechTunePct", "lv = 0..2 (Stock=0, Lv2=1, Lv3=2). pct = floor(sum(min(2, lv[i])) * 100 / (2 * (N-1))), N=13 cars / 6 bikes; Tires (12) excluded."],
-      ["usefulMechVendors", "Value = vendor idx (u8 +0x6E) + float (f32 +0x27). Stock = lv 0, idx 0, float = v.stock (0.6789 for Exhaust)."],
+      ["usefulMechVendors", "One float per slot at +0x27 = multiplier of the selected vendor; index byte at +0x6E + catIdx picks it. Cars and bikes share category indexes but not vendor lists. Stock float: car 0.6789, bike 11.0211."],
       ["usefulMechDyno", "Perf = round(stock + (max-stock) * sum(w * lv/2)). Dyno: Scirocco refPeakY=2.204, stockPeakX=3.60, Electronics +0.90X, torqueExp=0.85, hpExp=1.15, Catmull-Rom. Fallbacks: Car [34..66,38..70,28..56], Moto [65..86,40..56,48..72]."],
       ["usefulMechWallet", "MAX_WALLET = 2,000,000,000 (u32). Reputation bar: 10 segments x 2,500 REP (0..25,000)."],
       ["usefulMechCareer", "progAt(i) = Career+0x2E9 + i*65 + 64 (u8 0/1). ttBase() scans for 4 u32 [10000..400000] + 16 u32 ([10000..400000] or 0); shifts +0x727D -> +0x7291."],

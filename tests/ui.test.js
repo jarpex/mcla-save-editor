@@ -7,9 +7,9 @@ const { createBrowserEnv } = require("./dom-mock.js");
 
 const { doc, scripts, MCLA } = createBrowserEnv(ROOT);
 
-describe("Full browser boot & UI flows (all 26 scripts)", () => {
+describe("Full browser boot & UI flows (all 27 scripts)", () => {
   it("boots cleanly with English default and all scripts registered", () => {
-    assert.equal(scripts.length, 26);
+    assert.equal(scripts.length, 27);
     assert.equal(MCLA.state.lang, "en");
     assert.equal(doc.getElementById("langCode").textContent, "EN");
     assert.equal(typeof MCLA.ui.paintXray, "function");
@@ -56,7 +56,16 @@ describe("Full browser boot & UI flows (all 26 scripts)", () => {
     sectionsTab.click();
     assert.equal(MCLA.state.sectionsDirty, false);
     assert.ok(doc.getElementById("almanac").children.length > 0);
-    assert.equal(doc.getElementById("useful").children.length, 7);
+    assert.equal(doc.getElementById("useful").children.length, 8);
+
+    /* Cars and bikes get separate tuning-category groups: 13 vs 6 rows.
+       Groups are lazy, so hydrate before counting rows. */
+    const useGroups = [...doc.getElementById("useful").children];
+    MCLA.ui.hydrateUsefulGroup(useGroups[2]);
+    MCLA.ui.hydrateUsefulGroup(useGroups[3]);
+    assert.equal(useGroups[2].querySelectorAll("tbody tr").length, 13);
+    assert.equal(useGroups[3].querySelectorAll("tbody tr").length, 6);
+    assert.equal(useGroups[3].querySelectorAll(".useful-select").length, 6);
 
     /* Expand first Almanac node and first Useful Data group */
     const firstAlnHead = doc.getElementById("almanac").querySelector(".aln-head");
