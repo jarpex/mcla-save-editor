@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const { loadMCLA, buildSyntheticSave } = require("./loader.js");
 
 const MCLA = loadMCLA();
-const { OFF, TUNE_VENDORS, calcCarPerformanceStats, calcDynoModel } = MCLA.data;
+const { OFF, TUNE_VENDORS, ROSTER, calcCarPerformanceStats, calcDynoModel } = MCLA.data;
 const {
   openBuffer, writeField, f32,
   slotAt, slotCount, contiguous, syncCars, readSlot, plateAt, plateFrom, writePlate, writeAppearance, autoLabel,
@@ -65,16 +65,29 @@ describe("Garage slots, plates, appearance & tuning", () => {
     assert.equal(ctx.bytes[tuneAt(0, ctx) + OFF.tunePct], 0);
   });
 
-  it("writes vendor byte + float and resets to stock float", () => {
+  it("writes vendor byte + the single float and resets to the stock float", () => {
     const { buf } = buildSyntheticSave();
     const ctx = openBuffer(buf);
     tuneVendorSet(0, 0, 2, ctx);
     assert.equal(tuneVendorAt(0, 0, ctx), 2);
-    assert.ok(Math.abs(f32(tuneAt(0, ctx) + OFF.tuneVendorF, ctx) - TUNE_VENDORS[0].floats[2]) < 1e-4);
+    assert.ok(Math.abs(f32(tuneAt(0, ctx) + OFF.tuneVendorF, ctx) - TUNE_VENDORS.car[0].floats[2]) < 1e-4);
 
     tuneVendorSet(0, 0, null, ctx);
     assert.equal(tuneVendorAt(0, 0, ctx), 0);
-    assert.ok(Math.abs(f32(tuneAt(0, ctx) + OFF.tuneVendorF, ctx) - TUNE_VENDORS[0].stock) < 1e-4);
+    assert.ok(Math.abs(f32(tuneAt(0, ctx) + OFF.tuneVendorF, ctx) - TUNE_VENDORS.stock.car) < 1e-4);
+  });
+
+  it("uses the bike vendor list and bike stock float for motorcycles", () => {
+    const { buf } = buildSyntheticSave();
+    const ctx = openBuffer(buf);
+    const moto = ROSTER.find((c) => MCLA.format.isMoto(c));
+    writeField(slotAt(0, ctx), 32, moto, ctx);
+    tuneVendorSet(0, 0, 0, ctx);
+    assert.equal(tuneVendorAt(0, 0, ctx), 0);
+    assert.ok(Math.abs(f32(tuneAt(0, ctx) + OFF.tuneVendorF, ctx) - TUNE_VENDORS.bike[0].floats[0]) < 1e-4);
+    assert.equal(tuneInfo(0, ctx).cats.find((c) => c.idx === 0).vendors[0], TUNE_VENDORS.bike[0].names[0]);
+    tuneVendorSet(0, 0, null, ctx);
+    assert.ok(Math.abs(f32(tuneAt(0, ctx) + OFF.tuneVendorF, ctx) - TUNE_VENDORS.stock.bike) < 1e-4);
   });
 
   it("writes stock appearance and generates autoLabel", () => {

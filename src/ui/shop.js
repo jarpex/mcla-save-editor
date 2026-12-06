@@ -5,7 +5,7 @@
     CAR_TITLES, getVehiclePerfProfile,
     getDynoPlotRect, calcCarPerformanceStats, calcDynoModel, buildDynoSvgPath
   } = MCLA.data;
-  const { readSlot, tuneInfo, tuneSet, tuneVendorSet } = MCLA.format;
+  const { readSlot, tuneInfo, tuneSet, tuneVendorCommit } = MCLA.format;
   const { el, t, mark, paintXray } = MCLA.ui;
 
   const isShopOpen = () => !el("shopModal").hidden && MCLA.state.shop !== null;
@@ -278,12 +278,17 @@
     if (!st) return;
     if (commit) {
       let changed = false;
+      const vendors = [];
       for (const c of st.cats) {
         if (c.level !== c.origLevel) changed = true;
         if (c.vendor !== c.origVendor && c.vendor != null) changed = true;
         tuneSet(st.slot, c.idx, c.level);
-        if (c.vendors) tuneVendorSet(st.slot, c.idx, c.level === 1 ? null : (c.vendor || 0));
+        if (c.vendors) {
+          vendors.push({ catIdx: c.idx, idx: c.level === 1 ? null : (c.vendor || 0) });
+        }
       }
+      /* One float per slot: write it once, from the last upgraded category. */
+      if (vendors.length) tuneVendorCommit(st.slot, vendors);
       MCLA.ui.paintTune();
       if (changed) mark();
     }

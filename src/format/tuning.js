@@ -10,6 +10,10 @@
   const tuneMaxByte = () => 2;
   const tuneLevel = (byte) => byte + 1;
 
+  /* Cars and motorcycles share category indexes but not vendor lists. */
+  const tuneVendors = (catIdx, moto) => (moto ? TUNE_VENDORS.bike : TUNE_VENDORS.car)[catIdx] || null;
+  const tuneStockF = (moto) => TUNE_VENDORS.stock[moto ? "bike" : "car"];
+
   /* Tires (last category) are excluded from the percentage divisor 2*(n-1). */
   function tunePctAt(n, ctx = MCLA.state) {
     const { car } = readSlot(n, ctx);
@@ -43,12 +47,13 @@
 
   function clearTune(n, ctx = MCLA.state) {
     const at = tuneAt(n, ctx);
+    const { car } = readSlot(n, ctx);
     for (let i = 0; i < OFF.tuneN; i++) {
       ctx.bytes[at + OFF.tuneLv + i] = 0;
       ctx.bytes[at + OFF.tuneVendor + i] = 0;
-      const v = TUNE_VENDORS[i];
-      if (v) setF32(at + OFF.tuneVendorF + i * 4, v.stock, ctx);
     }
+    /* One multiplier per slot, not one per category. */
+    setF32(at + OFF.tuneVendorF, tuneStockF(isMoto(car)), ctx);
     ctx.bytes[at + OFF.tunePct] = 0;
   }
 
@@ -57,15 +62,33 @@
 
   function tuneVendorSet(n, catIdx, idx, ctx = MCLA.state) {
     const at = tuneAt(n, ctx);
-    const v = TUNE_VENDORS[catIdx];
+    const { car } = readSlot(n, ctx);
+    const v = tuneVendors(catIdx, isMoto(car));
     if (idx == null) {
       ctx.bytes[at + OFF.tuneVendor + catIdx] = 0;
-      if (v) setF32(at + OFF.tuneVendorF + catIdx * 4, v.stock, ctx);
+      setF32(at + OFF.tuneVendorF, tuneStockF(isMoto(car)), ctx);
       return 0;
     }
     ctx.bytes[at + OFF.tuneVendor + catIdx] = idx;
-    if (v && v.floats[idx] != null) setF32(at + OFF.tuneVendorF + catIdx * 4, v.floats[idx], ctx);
+    if (v && v.floats[idx] != null) setF32(at + OFF.tuneVendorF, v.floats[idx], ctx);
     return idx;
+  }
+
+  /* One float per slot, so committing a category must not reset it: the last
+     upgraded category carries the multiplier. */
+  function tuneVendorCommit(n, entries, ctx = MCLA.state) {
+    const at = tuneAt(n, ctx);
+    const moto = isMoto(readSlot(n, ctx).car);
+    let driver = null;
+    for (const e of entries) {
+      ctx.bytes[at + OFF.tuneVendor + e.catIdx] = e.idx == null ? 0 : e.idx;
+      if (e.idx != null) driver = e;
+    }
+    const v = driver ? tuneVendors(driver.catIdx, moto) : null;
+    const f = driver && v && v.floats[driver.idx] != null
+      ? v.floats[driver.idx] : tuneStockF(moto);
+    setF32(at + OFF.tuneVendorF, f, ctx);
+    return f;
   }
 
   function tuneInfo(n, ctx = MCLA.state) {
@@ -77,7 +100,7 @@
     const cats = idx.map((ci) => {
       const name = (moto && ci === 5) ? "Jet Kits" : TUNE_CATS[ci];
       const rawLv = tuneLevel(ctx.bytes[base + OFF.tuneLv + ci]);
-      const vend = TUNE_VENDORS[ci];
+      const vend = tuneVendors(ci, moto);
       return {
         idx: ci,
         name,
@@ -95,6 +118,9 @@
     tuneCatIdx,
     tuneMaxByte,
     tuneLevel,
+    tuneVendors,
+    tuneStockF,
+    tuneVendorCommit,
     tunePctAt,
     tuneSet,
     maxTune,

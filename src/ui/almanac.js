@@ -68,7 +68,8 @@
     const add = (rel, size, type, k) => {
       if (rel + size <= avail) rows.push({ at: at + rel, size, type, k });
     };
-    add(OFF.tuneVendorF, 52, "docTFloatArray", "offTuneVendorF");
+    /* One multiplier per slot, not one per category. */
+    add(OFF.tuneVendorF, 4, "docTFloat", "offTuneVendorF");
     add(OFF.tuneLv, 13, "docTU8Array", "offTuneLv");
     add(OFF.tuneVendor, 13, "docTU8Array", "offTuneVendor");
     add(OFF.tunePct, 1, "docTU8", "offTunePct");

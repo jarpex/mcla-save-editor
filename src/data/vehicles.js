@@ -270,21 +270,6 @@
      With no entry here the editor writes nothing and the car keeps the
      previous slot's block.
   */
-  /* Vendors per category. Only the Escape (category 0) was collected from
-     the game, and only at level 1: each part has its own set, the other 12
-     are not dumped yet. `floats` is the multiplier the game writes to
-     tuneVendorF; `stock` is the "no part" value. */
-  const TUNE_VENDORS = {
-    0: {
-      stock: 0.6789,
-      names: ["5zigen", "Apexi", "Borla", "Buschur Racing", "DC Sport", "Espelir",
-              "Flowtech", "HKS", "Hooker", "Injen Technology", "MAC", "Moroso",
-              "Turbo XS"],
-      floats: [0.9601, 1.2050, 1.4018, 1.6667, 1.8965, 2.0837, 2.5040,
-               2.7283, 2.9350, 3.1073, 3.3497, 3.5802, 3.7519]
-    }
-  };
-
   const STOCK_APPEARANCE = {
     vp_am_vantage_07: [0x03,0x01,0x03,0x01,0x03,0x03,0x03,0x03,0x03,0x03,0x13,0x13],
     vp_aud_rs4_07: [0x03,0x03,0x03,0x01,0x03,0x03,0x03,0x03,0x03,0x03,0x11,0x11],
@@ -370,7 +355,6 @@
     CAR_TITLES,
     VEHICLE_CLASS,
     VEHICLE_PERF_STATS,
-    TUNE_VENDORS,
     STOCK_APPEARANCE,
     getVehiclePerfProfile
   });

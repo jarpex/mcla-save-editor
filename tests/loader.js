@@ -13,6 +13,7 @@ function loadMCLA() {
     "src/namespace.js",
     "src/data/offsets.js",
     "src/data/vehicles.js",
+    "src/data/vendors.js",
     "src/data/stats-meta.js",
     "src/data/perf.js",
     "src/format/binary.js",
